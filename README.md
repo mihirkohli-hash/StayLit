@@ -22,7 +22,8 @@ Yes, if you turn on **Stay awake when the lid is closed** in the Advanced settin
 * **Without the permission:** the session still runs, but a closed lid can put the Mac to sleep. StayLit shows a notification once per launch when this happens, unless the Mac is on power with an external display, where `caffeinate -s` is enough.
 * **Changing the setting:** a running session restarts with the new setting and keeps its end time.
 * **Build limits:** `SleepDisabled` only works in the Direct build, which does not use the App Sandbox. A sandboxed build cannot run `sudo`, so it stays on `caffeinate -s` and needs power and an external display.
-* **Risks:** a closed Mac that stays awake gets hot and drains its battery. Do not leave it in a bag or other enclosed space. The built-in display can stay lit under the lid.
+* **Built-in display:** with `SleepDisabled` on, the built-in display can stay lit under the lid, for example after you connect or remove the charger. StayLit turns it off a few seconds after the lid closes and after each charger change, using `pmset displaysleepnow`. It leaves the display alone while an external display is connected. If your Mac locks when the display turns off, it asks for your password when you open the lid.
+* **Risks:** a closed Mac that stays awake gets hot and drains its battery. Do not leave it in a bag or other enclosed space.
 * **Safety cut-offs:** StayLit turns itself off, and lets the Mac sleep, when the Mac gets too hot or the battery runs low. Set both in Settings › Battery:
   * **Temperature:** on by default. macOS reports heat as a level (Warm, Hot or Very Hot), not in degrees, and StayLit stops at the level you pick. The default is Hot, where macOS already slows the Mac down to cool it.
   * **Battery level:** any whole percent from 5 % to 95 %. It applies only on battery power, and also when you start StayLit below that level.

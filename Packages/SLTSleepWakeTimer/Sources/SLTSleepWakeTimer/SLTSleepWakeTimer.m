@@ -36,6 +36,7 @@ NSTimeInterval const SLTSleepWakeTimeIntervalIndefinite = 0;
         }];
         
         self.log = SLTLogCreateWithCategory("SleepWakeTimer");
+        _closedLidDisplayGuard = [SLTClosedLidDisplayGuard new];
     }
     return self;
 }
@@ -210,6 +211,15 @@ NSTimeInterval const SLTSleepWakeTimeIntervalIndefinite = 0;
     {
         guardFailed = ![SLTClosedLidSleepGuard beginSessionWithWatchedProcessIdentifier:NSProcessInfo.processInfo.processIdentifier
                                                           caffeinateProcessIdentifier:task.processIdentifier];
+        if(!guardFailed)
+        {
+            [self.closedLidDisplayGuard start];
+        }
+    }
+    if(guardFailed || ![NSUserDefaults.standardUserDefaults slt_isKeepAwakeOnLidCloseEnabled])
+    {
+        // Without SleepDisabled a closed Mac sleeps, so there is no display to keep dark.
+        [self.closedLidDisplayGuard stop];
     }
     [self didChangeValueForKey:@"scheduled"];
 
@@ -230,6 +240,7 @@ NSTimeInterval const SLTSleepWakeTimeIntervalIndefinite = 0;
 
 - (void)terminateWithForce:(BOOL)forcedTermination
 {
+    [self.closedLidDisplayGuard stop];
     [self willChangeValueForKey:@"scheduled"];
     self.caffeinateTask = nil;
     self.scheduledTimeInterval = SLTSleepWakeTimeIntervalIndefinite;

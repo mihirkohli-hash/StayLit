@@ -7,6 +7,7 @@
 #import <SLTApplicationSupport/SLTApplicationSupport.h>
 #import <SLTCommon/SLTExport.h>
 #import <SLTSleepWakeTimer/SLTClosedLidSleepGuard.h>
+#import <SLTSleepWakeTimer/SLTClosedLidDisplayGuard.h>
 
 NS_ASSUME_NONNULL_BEGIN
 

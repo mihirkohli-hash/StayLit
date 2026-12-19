@@ -4,6 +4,8 @@
 
 ### Unreleased
 
+- with "Stay awake when the lid is closed" on, StayLit now turns the built-in display off when the lid closes and when the charger is connected or removed with the lid closed. Before, the display could stay lit under the lid. It is left on while an external display is connected
+
 ### v1.8.1 (2026-12-19)
 
 - fixed "Stay awake when the lid is closed" never asking for its permission when another app had added a password-free `sudo` rule. The Mac then still slept with the lid closed

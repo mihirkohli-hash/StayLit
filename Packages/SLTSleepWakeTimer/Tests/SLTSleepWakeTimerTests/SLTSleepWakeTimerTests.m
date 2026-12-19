@@ -291,6 +291,8 @@
 
     XCTAssertEqual(delegate.failureCount, 1);
     XCTAssertTrue(timer.isScheduled);
+    // Without SleepDisabled a closed Mac sleeps, so nothing may turn its display off.
+    XCTAssertFalse(timer.closedLidDisplayGuard.isRunning);
 
     [timer invalidate];
     if(previousValue) { [standardDefaults setObject:previousValue forKey:SLTUserDefaultsKeyKeepAwakeOnLidCloseEnabled]; }
@@ -310,6 +312,7 @@
     [timer scheduleWithTimeInterval:SLTSleepWakeTimeIntervalIndefinite completion:nil];
 
     XCTAssertEqual(delegate.failureCount, 0);
+    XCTAssertFalse(timer.closedLidDisplayGuard.isRunning);
 
     [timer invalidate];
     if(previousValue) { [standardDefaults setObject:previousValue forKey:SLTUserDefaultsKeyKeepAwakeOnLidCloseEnabled]; }

@@ -11,6 +11,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SLTSleepWakeTimer ()
 
+/// Runs only while this timer holds `SleepDisabled` on.
+@property (nonatomic, readonly) SLTClosedLidDisplayGuard *closedLidDisplayGuard;
+
 /// Returns the arguments for the `caffeinate` process.
 ///
 /// This is separate from the task launch so tests can check the arguments
