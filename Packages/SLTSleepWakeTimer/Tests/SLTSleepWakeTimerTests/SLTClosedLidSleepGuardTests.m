@@ -200,9 +200,9 @@
 
 - (void)testBeginSessionFailsWithoutPermissionAndLeavesNoMarker
 {
-    if(SLTClosedLidSleepGuard.isAuthorized)
+    if(SLTClosedLidSleepGuard.sudoAllowsSleepDisabledCommand)
     {
-        XCTSkip(@"This Mac already has the sudoers rule, so the session would really turn SleepDisabled on.");
+        XCTSkip(@"sudo may run pmset here without a password, so the session could really turn SleepDisabled on.");
     }
 
     Auto started = [SLTClosedLidSleepGuard beginSessionWithWatchedProcessIdentifier:NSProcessInfo.processInfo.processIdentifier

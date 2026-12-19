@@ -21,6 +21,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// Returns YES only if the rule file exists and `sudo` allows the command.
 + (BOOL)isAuthorizedWithSudoersFilePath:(NSString *)sudoersFilePath;
 
+/// Returns YES if `sudo -n -l` allows the command that turns `SleepDisabled` on.
+/// This can be YES even when the command needs a password, so it is not a permission check.
+/// Tests use it to skip cases that could really turn `SleepDisabled` on.
+@property (class, nonatomic, readonly) BOOL sudoAllowsSleepDisabledCommand;
+
 /// Starts the watchdog without turning anything on.
 ///
 /// The watchdog waits until either process exits. Then it runs the reset

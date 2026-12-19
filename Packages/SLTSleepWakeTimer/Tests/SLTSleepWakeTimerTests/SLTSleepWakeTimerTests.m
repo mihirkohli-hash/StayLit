@@ -10,6 +10,7 @@
 #import <SLTApplicationSupport/SLTApplicationSupport.h>
 #import <SLTSleepWakeTimer/SLTSleepWakeTimer.h>
 #import "../../Sources/SLTSleepWakeTimer/SLTSleepWakeTimer+Private.h"
+#import "../../Sources/SLTSleepWakeTimer/SLTClosedLidSleepGuard+Private.h"
 
 @interface SLTLidFailureDelegate : NSObject <SLTSleepWakeTimerDelegate>
 @property (nonatomic) NSUInteger failureCount;
@@ -274,9 +275,9 @@
 // run, and the delegate must hear about it, or the user only learns when the Mac sleeps.
 - (void)testLidSettingWithoutPermissionReportsFailureAndKeepsRunning
 {
-    if(SLTClosedLidSleepGuard.isAuthorized)
+    if(SLTClosedLidSleepGuard.sudoAllowsSleepDisabledCommand)
     {
-        XCTSkip(@"This Mac already has the sudoers rule, so the guard would not fail.");
+        XCTSkip(@"sudo may run pmset here without a password, so the guard might not fail.");
     }
 
     Auto standardDefaults = NSUserDefaults.standardUserDefaults;

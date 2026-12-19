@@ -78,7 +78,12 @@ static NSArray<NSString *> *SLTSudoArgumentsForSleepDisabled(BOOL disabled)
     {
         return NO;
     }
-    // `-l` checks that sudo reads the rule, without running the command.
+    return self.sudoAllowsSleepDisabledCommand;
+}
+
++ (BOOL)sudoAllowsSleepDisabledCommand
+{
+    // `-l` checks the command without running it.
     Auto arguments = [NSMutableArray arrayWithObjects:@"-n", @"-l", SLTPmsetPath, nil];
     [arguments addObjectsFromArray:SLTPmsetSleepDisabledArguments(YES)];
     return SLTRunProcess(SLTSudoPath, arguments) == 0;
