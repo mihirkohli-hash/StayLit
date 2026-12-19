@@ -4,6 +4,10 @@
 
 ### Unreleased
 
+### v1.8.1 (2026-12-19)
+
+- fixed "Stay awake when the lid is closed" never asking for its permission when another app had added a password-free `sudo` rule. The Mac then still slept with the lid closed
+
 ### v1.8.0 (2026-12-01)
 
 - added a temperature cut-off in the Battery settings, on by default. StayLit turns off when macOS reports the chosen heat level (Warm, Hot or Very Hot), and does not start while the Mac is that hot
