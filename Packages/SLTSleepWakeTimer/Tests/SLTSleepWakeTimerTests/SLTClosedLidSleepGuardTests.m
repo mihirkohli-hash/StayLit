@@ -190,6 +190,14 @@
 
 #pragma mark - Without permission
 
+// An admin with any password-free sudo rule passes `sudo -n -l` for every command.
+// Without our own rule file, the pmset command still needs a password and fails.
+- (void)testIsNotAuthorizedWithoutTheRuleFile
+{
+    Auto missingFilePath = [self.directory stringByAppendingPathComponent:@"staylit-nobody"];
+    XCTAssertFalse([SLTClosedLidSleepGuard isAuthorizedWithSudoersFilePath:missingFilePath]);
+}
+
 - (void)testBeginSessionFailsWithoutPermissionAndLeavesNoMarker
 {
     if(SLTClosedLidSleepGuard.isAuthorized)

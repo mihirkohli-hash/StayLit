@@ -18,6 +18,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// Returns the file that holds the `sudoers` rule of one user.
 + (NSString *)sudoersFilePathForUserName:(NSString *)userName;
 
+/// Returns YES only if the rule file exists and `sudo` allows the command.
++ (BOOL)isAuthorizedWithSudoersFilePath:(NSString *)sudoersFilePath;
+
 /// Starts the watchdog without turning anything on.
 ///
 /// The watchdog waits until either process exits. Then it runs the reset

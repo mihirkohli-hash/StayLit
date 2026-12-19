@@ -65,7 +65,20 @@ static NSArray<NSString *> *SLTSudoArgumentsForSleepDisabled(BOOL disabled)
 
 + (BOOL)isAuthorized
 {
-    // `-l` checks the rule without running the command.
+    return [self isAuthorizedWithSudoersFilePath:[self sudoersFilePathForUserName:NSUserName()]];
+}
+
++ (BOOL)isAuthorizedWithSudoersFilePath:(NSString *)sudoersFilePath
+{
+    // `sudo -l` says only whether a command is allowed, not whether it needs a password.
+    // An admin may run any command with a password. If another file grants that admin
+    // anything without a password, `sudo -n -l` succeeds without our rule. Only our
+    // own file makes the pmset commands run without a password.
+    if(![NSFileManager.defaultManager fileExistsAtPath:sudoersFilePath])
+    {
+        return NO;
+    }
+    // `-l` checks that sudo reads the rule, without running the command.
     Auto arguments = [NSMutableArray arrayWithObjects:@"-n", @"-l", SLTPmsetPath, nil];
     [arguments addObjectsFromArray:SLTPmsetSleepDisabledArguments(YES)];
     return SLTRunProcess(SLTSudoPath, arguments) == 0;
