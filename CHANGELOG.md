@@ -4,6 +4,8 @@
 
 ### Unreleased
 
+### v1.8.3 (2026-12-29)
+
 - the menu bar icon no longer pulses by default, because the pulse used about 19 % CPU for as long as StayLit was active. Turn it on in Advanced settings. If you turned the pulse on yourself before, it stays on
 - the pulse now changes 10 times a second instead of 20, which halves its CPU use. The fade is slightly less smooth
 - for a static black icon, choose Menu Bar Icon Color › Dark in General settings and leave the pulse off
