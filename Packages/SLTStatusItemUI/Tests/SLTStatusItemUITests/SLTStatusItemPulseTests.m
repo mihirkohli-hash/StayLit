@@ -81,7 +81,7 @@
 
 - (void)testPulseStopsWhileTheDisplaysAreAsleep
 {
-    // With the lid closed on battery nobody sees the menu bar, so a 20 times a second timer would only waste power.
+    // With the lid closed on battery nobody sees the menu bar, so a 10 times a second timer would only waste power.
     XCTAssertFalse([SLTStatusItemController shouldPulseForAppearance:SLTStatusItemAppearanceActive pulseDisabled:NO reduceMotion:NO screensAsleep:YES]);
     XCTAssertFalse([SLTStatusItemController shouldPulseForAppearance:SLTStatusItemAppearanceInactive pulseDisabled:NO reduceMotion:NO screensAsleep:YES]);
 }
@@ -172,7 +172,7 @@
 #pragma mark - Wiring
 
 // Returns how many different images the button showed while the run loop ran.
-// A busy machine can run the timer much slower than 20 times a second, so tests only ask whether
+// A busy machine can run the timer much slower than 10 times a second, so tests only ask whether
 // the icon moves at all (two or more images). The exact frames are checked by stepping them by hand.
 - (NSUInteger)distinctImagesShownBy:(NSButton *)button over:(NSTimeInterval)duration
 {
@@ -249,7 +249,7 @@
     [NSStatusBar.systemStatusBar removeStatusItem:controller.systemStatusItem];
 }
 
-- (void)testFrameTimerStepsTwentyTimesASecondAndTheCycleFollowsTheDuration
+- (void)testFrameTimerStepsTenTimesASecondAndTheCycleFollowsTheDuration
 {
     Auto previous = [NSUserDefaults.standardUserDefaults objectForKey:SLTUserDefaultsKeyMenuBarIconPulseDurationMilliseconds];
     [NSUserDefaults.standardUserDefaults removeObjectForKey:SLTUserDefaultsKeyMenuBarIconPulseDisabled];
@@ -261,8 +261,8 @@
     controller.reduceMotionOverride = @NO;
 
     controller.appearance = SLTStatusItemAppearanceActive;
-    XCTAssertEqualWithAccuracy(controller.pulseTimer.timeInterval, 2.0 / 40.0, 0.0001, @"The default is a two second cycle of 40 steps.");
-    XCTAssertEqualWithAccuracy(controller.pulseTimer.timeInterval, 1.0 / 20.0, 0.0001, @"A step lasts a twentieth of a second.");
+    XCTAssertEqualWithAccuracy(controller.pulseTimer.timeInterval, 2.0 / 20.0, 0.0001, @"The default is a two second cycle of 20 steps.");
+    XCTAssertEqualWithAccuracy(controller.pulseTimer.timeInterval, 1.0 / 10.0, 0.0001, @"A step lasts a tenth of a second.");
 
     // A different duration changes how many steps one cycle has, so the frames are smooth at every speed.
     for(NSNumber *seconds in @[@0.5, @1.0, @3.0, @5.0])
@@ -274,20 +274,20 @@
     }
 
     // The cycle repeats after exactly its frame count. This steps the frames by hand, so it does not
-    // depend on how fast the timer runs on a busy machine. A 0.5 second pulse has 10 images.
+    // depend on how fast the timer runs on a busy machine. A 0.5 second pulse has the minimum of 8 images.
     NSUserDefaults.standardUserDefaults.slt_menuBarIconPulseDuration = 0.5;
     [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]];
     Auto shortCycle = [NSMutableArray<NSImage *> new];
-    for(int step = 0; step < 20; step++) { [controller showNextPulseFrame]; [shortCycle addObject:button.image]; }
-    XCTAssertEqual([NSSet setWithArray:shortCycle].count, 10u, @"A 0.5 second pulse has 10 different images.");
-    XCTAssertEqualObjects([shortCycle subarrayWithRange:NSMakeRange(0, 10)], [shortCycle subarrayWithRange:NSMakeRange(10, 10)], @"The second cycle repeats the first.");
+    for(int step = 0; step < 16; step++) { [controller showNextPulseFrame]; [shortCycle addObject:button.image]; }
+    XCTAssertEqual([NSSet setWithArray:shortCycle].count, 8u, @"A 0.5 second pulse has 8 different images.");
+    XCTAssertEqualObjects([shortCycle subarrayWithRange:NSMakeRange(0, 8)], [shortCycle subarrayWithRange:NSMakeRange(8, 8)], @"The second cycle repeats the first.");
 
-    // A 5 second pulse has 100 images, so 100 steps show no image twice.
+    // A 5 second pulse has 50 images, so 50 steps show no image twice.
     NSUserDefaults.standardUserDefaults.slt_menuBarIconPulseDuration = 5.0;
     [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]];
     Auto longCycle = [NSMutableArray<NSImage *> new];
-    for(int step = 0; step < 100; step++) { [controller showNextPulseFrame]; [longCycle addObject:button.image]; }
-    XCTAssertEqual([NSSet setWithArray:longCycle].count, 100u, @"A 5 second pulse does not repeat within its cycle.");
+    for(int step = 0; step < 50; step++) { [controller showNextPulseFrame]; [longCycle addObject:button.image]; }
+    XCTAssertEqual([NSSet setWithArray:longCycle].count, 50u, @"A 5 second pulse does not repeat within its cycle.");
 
     controller.appearance = SLTStatusItemAppearanceInactive;
     XCTAssertNil(controller.pulseTimer, @"Deactivating stops the timer, whatever the speed.");

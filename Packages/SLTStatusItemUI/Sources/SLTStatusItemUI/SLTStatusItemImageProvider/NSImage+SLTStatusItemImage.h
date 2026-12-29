@@ -22,7 +22,7 @@ BOOL SLTCustomIconImageFilesExist(void);
 @property (class, copy, nonatomic, readonly) NSImage *slt_customActiveIconImage;
 @property (class, copy, nonatomic, readonly) NSImage *slt_customInactiveIconImage;
 
-/// How many different images the pulse shows each second. A fade that changes this often looks smooth.
+/// How many different images the pulse shows each second. It balances a smooth fade against CPU use.
 extern const NSUInteger SLTStatusItemPulseFramesPerSecond;
 
 /// The number of images in one pulse cycle of the given length in seconds.

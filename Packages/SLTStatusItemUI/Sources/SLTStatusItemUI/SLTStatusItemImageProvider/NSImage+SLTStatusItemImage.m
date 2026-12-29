@@ -42,7 +42,9 @@ const NSImageName SLTStatusItemInactiveImageName = @"InactiveIcon";
 
 #pragma mark - Pulse Frames
 
-const NSUInteger SLTStatusItemPulseFramesPerSecond = 20;
+// Each frame makes macOS copy the icon to the menu bar process. At 20 frames a second
+// that cost about 19 % CPU, at 10 about 9 %. Fewer frames make the fade visibly step.
+const NSUInteger SLTStatusItemPulseFramesPerSecond = 10;
 
 NSUInteger SLTStatusItemPulseFrameCountForDuration(NSTimeInterval duration)
 {

@@ -35,7 +35,7 @@ NSString * const SLTStatusItemPulseAnimationKey = @"StayLitPulse";
                                                  object:nil];
 
         // Nobody sees the menu bar while the displays sleep, for example with the lid closed on battery.
-        // The pulse stops then, so it does not wake the Mac 20 times a second for nothing.
+        // The pulse stops then, so it does not wake the Mac 10 times a second for nothing.
         Auto workspaceCenter = NSWorkspace.sharedWorkspace.notificationCenter;
         [workspaceCenter addObserver:self selector:@selector(screensDidSleep:) name:NSWorkspaceScreensDidSleepNotification object:nil];
         [workspaceCenter addObserver:self selector:@selector(screensDidWake:) name:NSWorkspaceScreensDidWakeNotification object:nil];

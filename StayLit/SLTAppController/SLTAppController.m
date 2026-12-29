@@ -43,6 +43,8 @@
         [NSUserDefaults.standardUserDefaults registerDefaults:@{
             SLTUserDefaultsKeyMenuBarIconColor: @(SLTMenuBarIconColorWhite),
             SLTUserDefaultsKeyMenuBarIconPulseDurationMilliseconds: @((NSInteger)(SLTDefaultMenuBarIconPulseDuration * 1000)),
+            // The pulse costs about 9 % CPU for as long as a session runs, so users turn it on themselves.
+            SLTUserDefaultsKeyMenuBarIconPulseDisabled: @YES,
             // A closed Mac in a bag can overheat, so the thermal cut-off is on unless the user turns it off.
             SLTUserDefaultsKeyThermalStateMonitoringEnabled: @YES,
             SLTUserDefaultsKeyThermalStateThreshold: @(NSProcessInfoThermalStateSerious),

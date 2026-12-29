@@ -376,32 +376,34 @@ static SLTPixelCounts SLTCountPixels(NSImage *image)
 
 #pragma mark - Smooth pulse
 
-- (void)testFrameCountGrowsWithTheDurationAtTwentyFramesPerSecond
+// Each frame makes macOS copy the icon to the menu bar, so 20 frames a second cost about 19 % CPU.
+- (void)testFrameCountGrowsWithTheDurationAtTenFramesPerSecond
 {
-    XCTAssertEqual(SLTStatusItemPulseFramesPerSecond, 20u);
-    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(0.5), 10u);
-    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(1.0), 20u);
-    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(2.0), 40u, @"The default of two seconds has forty steps.");
-    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(3.0), 60u);
-    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(5.0), 100u);
+    XCTAssertEqual(SLTStatusItemPulseFramesPerSecond, 10u);
+    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(0.5), 8u, @"Half a second has only five steps, so the minimum applies.");
+    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(1.0), 10u);
+    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(2.0), 20u, @"The default of two seconds has twenty steps.");
+    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(3.0), 30u);
+    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(5.0), 50u);
 }
 
 - (void)testFrameCountIsLimitedForVeryShortAndVeryLongDurations
 {
     XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(0.25), 8u, @"Even a very short pulse needs enough steps to look smooth.");
     XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(0.01), 8u);
-    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(10.0), 200u);
+    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(10.0), 100u);
+    XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(20.0), 200u);
     XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(1000.0), 200u, @"A huge duration must not create a huge number of images.");
     XCTAssertEqual(SLTStatusItemPulseFrameCountForDuration(0.0), 8u);
 }
 
 - (void)testDefaultPulseHasOneFramePerStepAndNeverJumps
 {
-    // At the default of two seconds the pulse has 40 steps. A smooth cosine moves at most
-    // sin(pi/40), about 8 percent, of the full swing per step, so no step is a visible jump.
+    // At the default of two seconds the pulse has 20 steps. A smooth cosine moves at most
+    // sin(pi/20), about 16 percent, of the full swing per step, so no step is a large jump.
     Auto count = SLTStatusItemPulseFrameCountForDuration(SLTDefaultMenuBarIconPulseDuration);
     Auto frames = [NSImage slt_defaultPulseFramesForColor:SLTMenuBarIconColorWhite frameCount:count];
-    XCTAssertEqual(frames.count, 40u);
+    XCTAssertEqual(frames.count, 20u);
 
     Auto swing = fabs(SLTCountPixels(frames[count / 2]).lumaSum - SLTCountPixels(frames[0]).lumaSum);
     XCTAssertGreaterThan(swing, 100.0);
@@ -409,7 +411,7 @@ static SLTPixelCounts SLTCountPixels(NSImage *image)
     {
         Auto current = SLTCountPixels(frames[index]).lumaSum;
         Auto next = SLTCountPixels(frames[(index + 1) % frames.count]).lumaSum;
-        XCTAssertLessThan(fabs(current - next), swing * 0.1, @"Step %lu is too large for a smooth fade", (unsigned long)index);
+        XCTAssertLessThan(fabs(current - next), swing * 0.17, @"Step %lu is too large for a smooth fade", (unsigned long)index);
     }
 }
 
@@ -435,8 +437,8 @@ static SLTPixelCounts SLTCountPixels(NSImage *image)
     Auto provider = SLTStatusItemImageProvider.standardProvider;
     Auto twoSeconds = [provider pulseFramesForDuration:2.0];
     Auto threeSeconds = [provider pulseFramesForDuration:3.0];
-    XCTAssertEqual(twoSeconds.count, 40u);
-    XCTAssertEqual(threeSeconds.count, 60u);
+    XCTAssertEqual(twoSeconds.count, 20u);
+    XCTAssertEqual(threeSeconds.count, 30u);
     XCTAssertTrue(twoSeconds == [provider pulseFramesForDuration:2.0], @"Each duration keeps its own cached frames.");
     XCTAssertTrue(threeSeconds == [provider pulseFramesForDuration:3.0]);
 }
