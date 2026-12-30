@@ -4,6 +4,8 @@
 
 ### Unreleased
 
+### v1.8.4 (2026-12-30)
+
 - fixed "Do not pulse the menu bar icon while active" in Advanced settings ticking itself again when you unticked it, so the pulse could not be turned back on in 1.8.3
 
 ### v1.8.3 (2026-12-29)
