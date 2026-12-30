@@ -36,13 +36,9 @@
 - (void)setValue:(BOOL)value
 {
     [self willChangeValueForKey:@"value"];
-    if(value == YES) {
-        [NSUserDefaults.standardUserDefaults setBool:value forKey:self.key];
-    }
-    else
-    {
-        [NSUserDefaults.standardUserDefaults removeObjectForKey:self.key];
-    }
+    // Store NO, not a missing key: a missing key falls back to the registered default,
+    // so a setting that defaults to on would tick itself again.
+    [NSUserDefaults.standardUserDefaults setBool:value forKey:self.key];
     [self didChangeValueForKey:@"value"];
     
     [NSUserDefaults.standardUserDefaults synchronize];

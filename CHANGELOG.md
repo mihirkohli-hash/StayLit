@@ -4,6 +4,8 @@
 
 ### Unreleased
 
+- fixed "Do not pulse the menu bar icon while active" in Advanced settings ticking itself again when you unticked it, so the pulse could not be turned back on in 1.8.3
+
 ### v1.8.3 (2026-12-29)
 
 - the menu bar icon no longer pulses by default, because the pulse used about 19 % CPU for as long as StayLit was active. Turn it on in Advanced settings. If you turned the pulse on yourself before, it stays on
