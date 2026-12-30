@@ -31,9 +31,11 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  # The tests and the disk image share one job. GitHub often runs short of macOS runners, and a
+  # second macOS job could then wait for hours, or be cancelled after the tests had passed.
+  build:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -62,19 +64,6 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  dmg:
-    needs: test
-    runs-on: macos-26
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Use the newest installed Xcode
-        run: |
-          XCODE=$(find /Applications -maxdepth 1 -name 'Xcode*.app' | sort -V | tail -1)
-          sudo xcode-select -s "$XCODE/Contents/Developer"
-          xcodebuild -version
-
       - name: Build the disk image
         run: make dmg
 
@@ -87,7 +76,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: dmg
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
